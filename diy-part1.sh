@@ -45,3 +45,35 @@ printf '\nsrc-link custom %s/package/custom-apps\n' "$PWD" >> feeds.conf.default
 
 echo "--> DIY Part 1 执行完成！feeds.conf.default 配置如下："
 cat feeds.conf.default
+
+# ===== 注入 kmod-tun + QoSmate 依赖 =====
+cat >> .config <<'EOF'
+CONFIG_PACKAGE_kmod-tun=y
+CONFIG_PACKAGE_kmod-veth=y
+CONFIG_PACKAGE_kmod-nft-tproxy=y
+CONFIG_PACKAGE_kmod-inet-diag=y
+CONFIG_PACKAGE_kmod-wireguard=y
+CONFIG_PACKAGE_kmod-iptunnel=y
+CONFIG_PACKAGE_kmod-nft-nat=y
+CONFIG_PACKAGE_kmod-nft-fib=y
+CONFIG_PACKAGE_kmod-ip6-tunnel=y
+
+CONFIG_PACKAGE_kmod-sched=y
+CONFIG_PACKAGE_kmod-ifb=y
+CONFIG_PACKAGE_kmod-netem=y
+CONFIG_PACKAGE_kmod-sched-ctinfo=y
+CONFIG_PACKAGE_kmod-sched-cake=y
+CONFIG_PACKAGE_kmod-sched-red=y
+CONFIG_PACKAGE_tc-full=y
+CONFIG_PACKAGE_ip-full=y
+CONFIG_PACKAGE_conntrack-tools=y
+
+CONFIG_PACKAGE_lua=y
+CONFIG_PACKAGE_jq=y
+CONFIG_PACKAGE_luci-lib-jsonc=y
+CONFIG_OVERRIDE_PKGS="honk luci-app-honk luci-app-iptv-seven-days"
+EOF
+
+# 去重，同一个 CONFIG 只保留最后一行
+awk '/^CONFIG_/ {a[$1]=$0;next} 1; END{for(i in a) print a[i]}' .config > .config.tmp && mv .config.tmp .config
+
